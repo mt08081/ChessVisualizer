@@ -17,6 +17,7 @@
             --text: #333333;
             --danger: #e53935;
             --border: #e0e0e0;
+            --warning: #ff9800;
             
             /* Classic Chess colors */
             --board-light: #ebecd0;
@@ -29,6 +30,10 @@
             /* Tray colors */
             --tray-bg: #f9f9f9;
             --btn-bg: #ffffff;
+            
+            /* Animation timings */
+            --transition-fast: 0.15s;
+            --transition-normal: 0.3s;
         }
 
         body.dark-mode {
@@ -56,6 +61,7 @@
             padding: 15px;
             box-sizing: border-box;
             touch-action: manipulation;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
         }
 
         #app {
@@ -68,6 +74,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
+            transition: background-color var(--transition-normal);
         }
 
         #header {
@@ -147,10 +154,35 @@
             user-select: none;
             width: 100%;
             height: 100%;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .square:hover {
+            box-shadow: inset 0 0 0 3px rgba(76, 175, 80, 0.5);
+        }
+
+        .square:active {
+            transform: scale(0.97);
         }
 
         .square.light { background-color: var(--board-light); }
         .square.dark { background-color: var(--board-dark); }
+
+        /* Highlight for correct placement feedback */
+        .square.correct-flash::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(76, 175, 80, 0.6);
+            animation: flashCorrect 0.6s ease-out;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        @keyframes flashCorrect {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
 
         /* Red Blink Error Animation Overlay */
         .square::after {
@@ -237,16 +269,23 @@
             border: 2px solid transparent;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all var(--transition-fast);
             box-shadow: 0 2px 5px rgba(0,0,0,0.05);
             padding: 0;
         }
 
-        .tray-btn:active { transform: scale(0.95); }
+        .tray-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .tray-btn:active { transform: scale(0.95) translateY(0); }
 
         .tray-btn.selected {
             border-color: var(--primary);
             background-color: #e8f5e9;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
         }
 
         body.dark-mode .tray-btn.selected {
@@ -264,11 +303,20 @@
             border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
+            transition: all var(--transition-fast);
+        }
+
+        .eraser-btn:hover {
+            background-color: #ffebee;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(229, 57, 53, 0.2);
         }
 
         .eraser-btn.selected {
             border-color: var(--danger);
             background-color: #ffebee;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(229, 57, 53, 0.3);
         }
 
         body.dark-mode .eraser-btn.selected {
@@ -295,11 +343,21 @@
             font-weight: bold;
             cursor: pointer;
             border-radius: 10px;
-            transition: background-color 0.2s;
+            transition: all var(--transition-fast);
             width: 100%;
+            box-shadow: 0 2px 5px rgba(76, 175, 80, 0.3);
         }
 
-        .btn-primary:active { background-color: var(--primary-hover); transform: scale(0.98); }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-primary:active { 
+            background-color: var(--primary-hover); 
+            transform: scale(0.98) translateY(0); 
+        }
 
         .btn-ai {
             background: var(--ai-gradient);
@@ -310,13 +368,17 @@
             font-weight: bold;
             cursor: pointer;
             border-radius: 10px;
-            transition: all 0.2s;
+            transition: all var(--transition-fast);
             width: 100%;
             box-shadow: 0 4px 10px rgba(103, 58, 183, 0.3);
         }
 
-        .btn-ai:hover { background: var(--ai-hover); }
-        .btn-ai:active { transform: scale(0.98); }
+        .btn-ai:hover { 
+            background: var(--ai-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(103, 58, 183, 0.4);
+        }
+        .btn-ai:active { transform: scale(0.98) translateY(0); }
         .btn-ai:disabled { background: #9e9e9e; cursor: not-allowed; transform: none; box-shadow: none; }
 
         #timer {
@@ -329,7 +391,18 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            transition: color 0.3s;
+            transition: color var(--transition-normal), transform var(--transition-fast);
+        }
+
+        /* Timer urgency pulse */
+        #timer.urgent {
+            animation: timerPulse 1s infinite;
+            color: var(--danger);
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
 
         /* Modal Styles */
@@ -342,6 +415,13 @@
             align-items: center;
             z-index: 1000;
             padding: 20px;
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        #modal-overlay.show {
+            opacity: 1;
         }
 
         #modal {
@@ -355,6 +435,12 @@
             display: flex;
             flex-direction: column;
             gap: 15px;
+            transform: scale(0.9);
+            transition: transform var(--transition-normal);
+        }
+
+        #modal-overlay.show #modal {
+            transform: scale(1);
         }
 
         #modal h2 { margin: 0; color: var(--text); }
@@ -530,6 +616,59 @@
         let timerInterval = null;
         let selectedPiece = 'P'; 
         let isEditMode = false;
+        let audioContext = null;
+
+        // Initialize audio context on first user interaction
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Sound effect generator
+        function playSound(type) {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            switch(type) {
+                case 'correct':
+                    oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                    oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                    oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                    break;
+                case 'wrong':
+                    oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+                    oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.2);
+                    break;
+                case 'click':
+                    oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.05);
+                    break;
+                case 'timer-urgent':
+                    oscillator.frequency.setValueAtTime(440, audioContext.currentTime);
+                    gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    oscillator.start(audioContext.currentTime);
+                    oscillator.stop(audioContext.currentTime + 0.1);
+                    break;
+            }
+        }
 
         // Visual mapping for pieces
         const pieceCharMapping = {
@@ -555,7 +694,10 @@
         let modalCallback = null;
 
         // --- Initialization ---
-        startBtn.addEventListener('click', startRound);
+        startBtn.addEventListener('click', () => {
+            initAudio();
+            startRound();
+        });
         submitBtn.addEventListener('click', checkAnswer);
         playAgainBtn.addEventListener('click', () => {
             playAgainBtn.classList.add('hidden');
@@ -575,6 +717,7 @@
             selectedPiece = pieceKey;
             document.querySelectorAll('.tray-btn, .eraser-btn').forEach(btn => btn.classList.remove('selected'));
             btnElement.classList.add('selected');
+            playSound('click');
         }
 
         function renderBoard() {
@@ -598,6 +741,7 @@
                     square.addEventListener('click', () => {
                         if (!isEditMode) return;
                         currentBoardState[row][col] = selectedPiece;
+                        playSound('click');
                         renderBoard();
                     });
 
